@@ -1,3 +1,4 @@
+#!/bin/zsh
 [[ $TERM_PROGRAM == Apple_Terminal ]] || return
 
 TABSPLASH_DIR=${0:A:h}
@@ -13,9 +14,16 @@ typeset -gA TABSPLASH_COLORS=(
 typeset -g TABSPLASH_LAST_REPO= TABSPLASH_EMOJI= TABSPLASH_NAME=
 
 tabsplash() {
-  local color=$1 script
+  local color=$1 script tty=$TTY pid=$$ t
+  # Agents run commands without a terminal, so find the tab through the parent processes.
+  while [[ -z $tty && $pid -gt 1 ]]; do
+    t=${$(ps -o tty= -p $pid)// /}
+    [[ $t == ttys* ]] && tty=/dev/$t
+    pid=${$(ps -o ppid= -p $pid)// /}
+  done
   if [[ $color == name ]]; then
     TABSPLASH_NAME=${*[2,-1]}
+    print -n "\e]1;$TABSPLASH_NAME\a" > $tty
     return
   elif [[ $color == off ]]; then
     script="set current settings of t to default settings"
@@ -26,15 +34,17 @@ tabsplash() {
     print "usage: tabsplash ${(kj:|:)TABSPLASH_COLORS}|off  or  tabsplash name [label]"
     return 1
   fi
-  osascript - "$TTY" <<EOF >/dev/null 2>&1 &!
+  osascript - "$tty" <<EOF >/dev/null 2>&1 &!
 on run argv
   tell application "Terminal"
     repeat with w in windows
-      repeat with t in tabs of w
-        if tty of t is item 1 of argv then
-          $script
-        end if
-      end repeat
+      try
+        repeat with t in tabs of w
+          if tty of t is item 1 of argv then
+            $script
+          end if
+        end repeat
+      end try
     end repeat
   end tell
 end run
@@ -74,3 +84,4 @@ tabsplash_precmd() {
 
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd tabsplash_precmd
+[[ $ZSH_EVAL_CONTEXT == toplevel ]] && tabsplash "$@"
