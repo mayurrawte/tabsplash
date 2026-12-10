@@ -1,0 +1,8 @@
+{
+  "name": "tabsplash",
+  "version": "0.2.0",
+  "description": "Shows each Claude Code session's task and status in its Apple Terminal tab title",
+  "author": { "name": "Mayur Rawte" },
+  "homepage": "https://github.com/mayurrawte/tabsplash",
+  "license": "MIT"
+}

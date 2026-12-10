@@ -1,0 +1,11 @@
+{
+  "name": "tabsplash",
+  "owner": { "name": "Mayur Rawte" },
+  "plugins": [
+    {
+      "name": "tabsplash",
+      "source": "./",
+      "description": "Shows each Claude Code session's task and status in its Apple Terminal tab title"
+    }
+  ]
+}
